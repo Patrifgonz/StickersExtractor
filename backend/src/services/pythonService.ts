@@ -1,7 +1,12 @@
 import { spawn } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
-import { PythonJobResult, PythonManifest, ExtractorOptions, DEFAULT_OPTIONS } from "../types";
+import {
+  PythonJobResult,
+  PythonManifest,
+  SplitterOptions,
+  DEFAULT_OPTIONS,
+} from "../types";
 
 const PYTHON_BIN = process.env.PYTHON_BIN || "python3";
 const SCRIPT_PATH =
@@ -13,33 +18,28 @@ export interface RunOptions {
   outputDir: string;
   previewDir: string;
   manifestPath: string;
-  options?: Partial<ExtractorOptions>;
+  options?: Partial<SplitterOptions>;
   onProgress?: (msg: string) => void;
 }
 
-/**
- * Build the CLI argument vector from an options object. Unknown keys are
- * silently ignored, so the frontend can pass experimental fields without
- * breaking the backend.
- */
 function buildArgs(opts: RunOptions): string[] {
-  const cfg: ExtractorOptions = { ...DEFAULT_OPTIONS, ...(opts.options || {}) };
+  const cfg: SplitterOptions = { ...DEFAULT_OPTIONS, ...(opts.options || {}) };
   const args: string[] = [
     SCRIPT_PATH,
     "--input", opts.inputDir,
     "--output", opts.outputDir,
     "--preview", opts.previewDir,
     "--manifest", opts.manifestPath,
-    "--bg-threshold", String(cfg.bgThreshold),
-    "--min-area", String(cfg.minArea),
     "--padding", String(cfg.padding),
-    "--morph-open", String(cfg.morphOpen),
-    "--morph-close", String(cfg.morphClose),
-    "--watershed-min-area", String(cfg.watershedMinArea),
-    "--watershed-min-distance", String(cfg.watershedMinDistance),
+    "--pad-negative", String(cfg.padNegative),
+    "--min-area", String(cfg.minArea),
+    "--bg-threshold", String(cfg.bgThreshold),
+    "--blur-ksize", String(cfg.blurKsize),
+    "--detection-max-side", String(cfg.detectionMaxSide),
+    "--merge-dilate", String(cfg.mergeDilate),
+    "--morph-close-size", String(cfg.morphCloseSize),
   ];
-  if (cfg.fillHoles) args.push("--fill-holes");
-  if (cfg.useWatershed) args.push("--use-watershed");
+  if (cfg.trimToBlob) args.push("--trim-to-blob");
   return args;
 }
 

@@ -1,8 +1,8 @@
-import { ExtractorOptions } from "../types";
+import { SplitterOptions } from "../types";
 
 interface Props {
-  options: ExtractorOptions;
-  onChange: (next: ExtractorOptions) => void;
+  options: SplitterOptions;
+  onChange: (next: SplitterOptions) => void;
   disabled?: boolean;
 }
 
@@ -25,9 +25,9 @@ function Field({ label, hint, children }: FieldProps) {
 }
 
 export default function OptionsPanel({ options, onChange, disabled }: Props) {
-  const set = <K extends keyof ExtractorOptions>(
+  const set = <K extends keyof SplitterOptions>(
     key: K,
-    value: ExtractorOptions[K]
+    value: SplitterOptions[K]
   ) => {
     onChange({ ...options, [key]: value });
   };
@@ -37,8 +37,8 @@ export default function OptionsPanel({ options, onChange, disabled }: Props) {
       <summary className="opt__summary">
         <span>Ajustes de detección</span>
         <small>
-          Cambia los parámetros si algún sticker se recorta mal o se mezcla con
-          el fondo.
+          Solo cambian cómo se localizan los stickers. Nunca se tocan los
+          píxeles del interior del recorte.
         </small>
       </summary>
       <div className="opt__grid">
@@ -61,9 +61,9 @@ export default function OptionsPanel({ options, onChange, disabled }: Props) {
         >
           <input
             type="range"
-            min={100}
-            max={5000}
-            step={50}
+            min={500}
+            max={20000}
+            step={100}
             value={options.minArea}
             disabled={disabled}
             onChange={(e) => set("minArea", parseInt(e.target.value, 10))}
@@ -71,7 +71,7 @@ export default function OptionsPanel({ options, onChange, disabled }: Props) {
         </Field>
         <Field
           label="Margen de recorte (px)"
-          hint={`${options.padding}px alrededor`}
+          hint={`${options.padding}px alrededor del bbox`}
         >
           <input
             type="range"
@@ -83,57 +83,70 @@ export default function OptionsPanel({ options, onChange, disabled }: Props) {
           />
         </Field>
         <Field
-          label="Kernel morfológico open"
-          hint={`${options.morphOpen}px (limpia ruido)`}
+          label="Recortar bbox hacia adentro (px)"
+          hint={`−${options.padNegative}px — útil si se come al vecino`}
+        >
+          <input
+            type="range"
+            min={0}
+            max={60}
+            value={options.padNegative}
+            disabled={disabled}
+            onChange={(e) => set("padNegative", parseInt(e.target.value, 10))}
+          />
+        </Field>
+        <Field
+          label="Fusión de píxeles (dilate)"
+          hint={`${options.mergeDilate}px — une puntos sueltos`}
         >
           <input
             type="range"
             min={0}
             max={15}
-            value={options.morphOpen}
+            value={options.mergeDilate}
             disabled={disabled}
-            onChange={(e) => set("morphOpen", parseInt(e.target.value, 10))}
+            onChange={(e) => set("mergeDilate", parseInt(e.target.value, 10))}
           />
         </Field>
         <Field
-          label="Kernel morfológico close"
-          hint={`${options.morphClose}px (cierra huecos)`}
+          label="Cierre morfológico"
+          hint={`${options.morphCloseSize}px — 0 = desactivado`}
         >
           <input
             type="range"
             min={0}
             max={15}
-            value={options.morphClose}
+            value={options.morphCloseSize}
             disabled={disabled}
-            onChange={(e) => set("morphClose", parseInt(e.target.value, 10))}
+            onChange={(e) => set("morphCloseSize", parseInt(e.target.value, 10))}
           />
         </Field>
         <Field
-          label="Watershed"
-          hint="Separa stickers pegados (experimental)"
+          label="Tamaño máx. para detectar"
+          hint={`${options.detectionMaxSide}px — se reduce solo para localizar`}
         >
-          <span className="opt__toggle">
-            <input
-              type="checkbox"
-              checked={options.useWatershed}
-              disabled={disabled}
-              onChange={(e) => set("useWatershed", e.target.checked)}
-            />
-            <span>{options.useWatershed ? "Activado" : "Desactivado"}</span>
-          </span>
+          <input
+            type="range"
+            min={600}
+            max={3000}
+            step={100}
+            value={options.detectionMaxSide}
+            disabled={disabled}
+            onChange={(e) => set("detectionMaxSide", parseInt(e.target.value, 10))}
+          />
         </Field>
         <Field
-          label="Rellenar huecos"
-          hint="Cierra ventanas internas del sticker"
+          label="Recortar al contorno"
+          hint="Transparenta el fondo del bbox (no recomendado)"
         >
           <span className="opt__toggle">
             <input
               type="checkbox"
-              checked={options.fillHoles}
+              checked={options.trimToBlob}
               disabled={disabled}
-              onChange={(e) => set("fillHoles", e.target.checked)}
+              onChange={(e) => set("trimToBlob", e.target.checked)}
             />
-            <span>{options.fillHoles ? "Activado" : "Desactivado"}</span>
+            <span>{options.trimToBlob ? "Activado" : "Desactivado"}</span>
           </span>
         </Field>
       </div>

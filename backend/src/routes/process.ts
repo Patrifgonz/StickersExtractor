@@ -5,7 +5,7 @@ import archiver from "archiver";
 import multer from "multer";
 import { customAlphabet } from "nanoid";
 import { runExtractor } from "../services/pythonService";
-import { ExtractorOptions, SessionInfo, DEFAULT_OPTIONS } from "../types";
+import { SplitterOptions, SessionInfo, DEFAULT_OPTIONS } from "../types";
 
 const router = Router();
 const nano = customAlphabet("0123456789abcdefghijklmnopqrstuvwxyz", 12);
@@ -16,9 +16,6 @@ const TEMP_ROOT = path.resolve(
 
 fs.mkdirSync(TEMP_ROOT, { recursive: true });
 
-// ---------------------------------------------------------------------------
-// In-memory session registry.
-// ---------------------------------------------------------------------------
 const sessions = new Map<string, SessionInfo>();
 
 function sessionDir(id: string) {
@@ -50,9 +47,6 @@ setInterval(() => {
   }
 }, 60 * 1000).unref();
 
-// ---------------------------------------------------------------------------
-// Multer storage: each session gets its own subdirectory.
-// ---------------------------------------------------------------------------
 const storage = multer.diskStorage({
   destination: (req, _file, cb) => {
     const id = (req as Request & { sessionId?: string }).sessionId;
@@ -77,13 +71,6 @@ const upload = multer({
   },
 });
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-/**
- * Coerce a string|number|undefined coming from a form field into a sane
- * integer. Falls back to ``defaultValue`` on bad input.
- */
 function parseIntField(
   value: unknown,
   defaultValue: number,
@@ -105,32 +92,29 @@ function parseBoolField(value: unknown, defaultValue: boolean): boolean {
   return defaultValue;
 }
 
-/**
- * Build an ExtractorOptions object from a multipart form body. Any field
- * that is not present keeps the default. This makes the API backwards
- * compatible with clients that don't know about the new knobs.
- */
-function optionsFromBody(body: Request["body"]): ExtractorOptions {
+function optionsFromBody(body: Request["body"]): SplitterOptions {
   return {
-    bgThreshold: parseIntField(body.bgThreshold, DEFAULT_OPTIONS.bgThreshold, 0, 255),
-    minArea: parseIntField(body.minArea, DEFAULT_OPTIONS.minArea, 0, 10_000_000),
     padding: parseIntField(body.padding, DEFAULT_OPTIONS.padding, 0, 200),
-    morphOpen: parseIntField(body.morphOpen, DEFAULT_OPTIONS.morphOpen, 0, 31),
-    morphClose: parseIntField(body.morphClose, DEFAULT_OPTIONS.morphClose, 0, 31),
-    fillHoles: parseBoolField(body.fillHoles, DEFAULT_OPTIONS.fillHoles),
-    useWatershed: parseBoolField(body.useWatershed, DEFAULT_OPTIONS.useWatershed),
-    watershedMinArea: parseIntField(
-      body.watershedMinArea,
-      DEFAULT_OPTIONS.watershedMinArea,
-      0,
-      10_000_000
+    padNegative: parseIntField(
+      body.padNegative, DEFAULT_OPTIONS.padNegative, 0, 200
     ),
-    watershedMinDistance: parseIntField(
-      body.watershedMinDistance,
-      DEFAULT_OPTIONS.watershedMinDistance,
-      3,
-      500
+    minArea: parseIntField(body.minArea, DEFAULT_OPTIONS.minArea, 0, 10_000_000),
+    bgThreshold: parseIntField(
+      body.bgThreshold, DEFAULT_OPTIONS.bgThreshold, 0, 255
     ),
+    blurKsize: parseIntField(
+      body.blurKsize, DEFAULT_OPTIONS.blurKsize, 1, 31
+    ),
+    detectionMaxSide: parseIntField(
+      body.detectionMaxSide, DEFAULT_OPTIONS.detectionMaxSide, 320, 8000
+    ),
+    mergeDilate: parseIntField(
+      body.mergeDilate, DEFAULT_OPTIONS.mergeDilate, 0, 31
+    ),
+    morphCloseSize: parseIntField(
+      body.morphCloseSize, DEFAULT_OPTIONS.morphCloseSize, 0, 31
+    ),
+    trimToBlob: parseBoolField(body.trimToBlob, DEFAULT_OPTIONS.trimToBlob),
   };
 }
 

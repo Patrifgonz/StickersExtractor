@@ -1,36 +1,36 @@
-// Shared types between the Express backend and the Python extractor.
+// Shared types between the Express backend and the Python splitter.
 
-export interface ExtractorOptions {
-  /** RGB threshold for "white-ish" pixels. 0-255. Default 245. */
-  bgThreshold: number;
-  /** Min area in pixels for a sticker to be kept. Default 500. */
-  minArea: number;
-  /** Padding in pixels around each sticker. Default 20. */
+export interface SplitterOptions {
+  /** Padding (px) added around each detected blob's bounding box. */
   padding: number;
-  /** Morphological open kernel. Default 3. */
-  morphOpen: number;
-  /** Morphological close kernel. Default 5. */
-  morphClose: number;
-  /** Close small holes inside stickers. Default false (keep holes). */
-  fillHoles: boolean;
-  /** Use distance-transform watershed to split touching stickers. */
-  useWatershed: boolean;
-  /** Only run watershed on components above this area. Default 5000. */
-  watershedMinArea: number;
-  /** Min distance between watershed seeds. Default 30. */
-  watershedMinDistance: number;
+  /** Negative padding (px) that shrinks the bbox inwards. */
+  padNegative: number;
+  /** Minimum area in pixels for a blob to be kept. */
+  minArea: number;
+  /** "White-ish" threshold (0-255) for images without alpha. */
+  bgThreshold: number;
+  /** Gaussian blur kernel size used for edge detection. */
+  blurKsize: number;
+  /** Largest side (px) used when downscaling for detection. */
+  detectionMaxSide: number;
+  /** Extra dilation to merge nearby pixels into a single blob. */
+  mergeDilate: number;
+  /** Size of the morphological close kernel applied to the blob mask. */
+  morphCloseSize: number;
+  /** Transparent pixels outside the blob within the bbox. */
+  trimToBlob: boolean;
 }
 
-export const DEFAULT_OPTIONS: ExtractorOptions = {
-  bgThreshold: 245,
-  minArea: 500,
+export const DEFAULT_OPTIONS: SplitterOptions = {
   padding: 20,
-  morphOpen: 3,
-  morphClose: 5,
-  fillHoles: false,
-  useWatershed: false,
-  watershedMinArea: 5000,
-  watershedMinDistance: 30,
+  padNegative: 0,
+  minArea: 1500,
+  bgThreshold: 240,
+  blurKsize: 5,
+  detectionMaxSide: 1600,
+  mergeDilate: 0,
+  morphCloseSize: 0,
+  trimToBlob: false,
 };
 
 export interface PythonSticker {
@@ -41,6 +41,7 @@ export interface PythonSticker {
   height: number;
   source: string;
   area: number;
+  has_hole: boolean;
 }
 
 export interface PythonFile {
@@ -71,5 +72,5 @@ export interface SessionInfo {
   stickerCount: number;
   done: boolean;
   downloaded: boolean;
-  options: ExtractorOptions;
+  options: SplitterOptions;
 }

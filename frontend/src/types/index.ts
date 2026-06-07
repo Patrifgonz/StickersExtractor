@@ -1,25 +1,25 @@
-export interface ExtractorOptions {
-  bgThreshold: number;
-  minArea: number;
+export interface SplitterOptions {
   padding: number;
-  morphOpen: number;
-  morphClose: number;
-  fillHoles: boolean;
-  useWatershed: boolean;
-  watershedMinArea: number;
-  watershedMinDistance: number;
+  padNegative: number;
+  minArea: number;
+  bgThreshold: number;
+  blurKsize: number;
+  detectionMaxSide: number;
+  mergeDilate: number;
+  morphCloseSize: number;
+  trimToBlob: boolean;
 }
 
-export const DEFAULT_OPTIONS: ExtractorOptions = {
-  bgThreshold: 245,
-  minArea: 500,
+export const DEFAULT_OPTIONS: SplitterOptions = {
   padding: 20,
-  morphOpen: 3,
-  morphClose: 5,
-  fillHoles: false,
-  useWatershed: false,
-  watershedMinArea: 5000,
-  watershedMinDistance: 30,
+  padNegative: 0,
+  minArea: 1500,
+  bgThreshold: 240,
+  blurKsize: 5,
+  detectionMaxSide: 1600,
+  mergeDilate: 0,
+  morphCloseSize: 0,
+  trimToBlob: false,
 };
 
 export interface Sticker {
@@ -32,6 +32,7 @@ export interface Sticker {
   height: number;
   source: string;
   area: number;
+  has_hole: boolean;
 }
 
 export interface ProcessResponse {
@@ -39,7 +40,7 @@ export interface ProcessResponse {
   total: number;
   sources: string[];
   elapsedSeconds: number;
-  options: ExtractorOptions;
+  options: SplitterOptions;
   config?: Record<string, unknown>;
   stickers: Sticker[];
 }

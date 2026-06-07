@@ -5,7 +5,7 @@ import ProgressBar from "./components/ProgressBar";
 import StickerGrid from "./components/StickerGrid";
 import {
   DEFAULT_OPTIONS,
-  ExtractorOptions,
+  SplitterOptions,
   ProcessResponse,
   Sticker,
 } from "./types";
@@ -16,7 +16,7 @@ type Status = "idle" | "uploading" | "processing" | "done" | "error";
 
 export default function App() {
   const [files, setFiles] = useState<File[]>([]);
-  const [options, setOptions] = useState<ExtractorOptions>(DEFAULT_OPTIONS);
+  const [options, setOptions] = useState<SplitterOptions>(DEFAULT_OPTIONS);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [stickers, setStickers] = useState<Sticker[]>([]);
@@ -110,7 +110,7 @@ export default function App() {
           <div>
             <h1>Stickers Extractor</h1>
             <p className="brand__sub">
-              Sube láminas → recibe stickers PNG con fondo transparente
+              Sube láminas → recibe recortes PNG con padding alrededor
             </p>
           </div>
         </div>
@@ -185,7 +185,7 @@ export default function App() {
       </main>
 
       <footer className="app__foot">
-        Procesamiento local · OpenCV clásico · PNG sin recomprimir
+        Recortes limpios · OpenCV clásico · PNG sin recomprimir
       </footer>
     </div>
   );
@@ -194,7 +194,7 @@ export default function App() {
 function uploadWithProgress(
   url: string,
   files: File[],
-  options: ExtractorOptions,
+  options: SplitterOptions,
   onProgress: (fraction: number) => void
 ): Promise<unknown> {
   return new Promise((resolve, reject) => {
@@ -220,16 +220,15 @@ function uploadWithProgress(
 
     const form = new FormData();
     for (const f of files) form.append("files", f, f.name);
-    // Tunables as form fields; backend coerces them to numbers/booleans.
-    form.append("bgThreshold", String(options.bgThreshold));
-    form.append("minArea", String(options.minArea));
     form.append("padding", String(options.padding));
-    form.append("morphOpen", String(options.morphOpen));
-    form.append("morphClose", String(options.morphClose));
-    form.append("fillHoles", options.fillHoles ? "true" : "false");
-    form.append("useWatershed", options.useWatershed ? "true" : "false");
-    form.append("watershedMinArea", String(options.watershedMinArea));
-    form.append("watershedMinDistance", String(options.watershedMinDistance));
+    form.append("padNegative", String(options.padNegative));
+    form.append("minArea", String(options.minArea));
+    form.append("bgThreshold", String(options.bgThreshold));
+    form.append("blurKsize", String(options.blurKsize));
+    form.append("detectionMaxSide", String(options.detectionMaxSide));
+    form.append("mergeDilate", String(options.mergeDilate));
+    form.append("morphCloseSize", String(options.morphCloseSize));
+    form.append("trimToBlob", options.trimToBlob ? "true" : "false");
     xhr.send(form);
   });
 }
