@@ -1,0 +1,21 @@
+# Files and directories to ignore from version control.
+node_modules/
+dist/
+build/
+.vite/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Local state
+temp/
+.tmp/

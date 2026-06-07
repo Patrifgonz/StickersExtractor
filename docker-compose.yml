@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: stickers-extractor-backend:latest
+    container_name: stickers-backend
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - TEMP_DIR=/app/temp
+      - PYTHON_BIN=/opt/venv/bin/python
+      - STICKER_SCRIPT_PATH=/app/scripts/sticker_extractor.py
+      - PYTHON_DIR=/app/scripts
+    volumes:
+      - temp-data:/app/temp
+    expose:
+      - "4000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: stickers-extractor-frontend:latest
+    container_name: stickers-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  temp-data:
+    driver: local

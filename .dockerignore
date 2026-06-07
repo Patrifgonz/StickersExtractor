@@ -1,0 +1,22 @@
+# Files and directories that should not end up in the Docker build context
+# or the git repository.
+node_modules/
+dist/
+build/
+.vite/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Local state
+temp/
+.tmp/
